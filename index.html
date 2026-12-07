@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LilMnstR vs. DeadLine — 16-Bit Campus Platformer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Classic Nintendo Arcade HUD Bar -->
+    <header id="hud-bar">
+      <div class="hud-left">
+        <span id="hud-level" class="hud-badge level-badge">WORLD 1-1</span>
+        <span id="hud-hearts" class="hud-hearts" title="HP Hearts">♥♥♥♥♥</span>
+        <span id="hud-power" class="hud-badge">ITEM: NONE</span>
+      </div>
+      <div class="hud-right">
+        <div id="hud-slowdown-wrap" class="slowdown-wrap hidden" title="Panicked Students Slowing You Down!">
+          <span>CROWD!</span>
+          <div class="slowdown-track">
+            <div id="hud-slowdown-fill" class="slowdown-fill"></div>
+          </div>
+        </div>
+        <span id="hud-error-countdown" class="hud-badge err-badge" title="Error Water 10-Second Glitch Pulse">ERR 10.0</span>
+        <span id="hud-score" class="hud-badge score-badge">SCORE 000000</span>
+        <span id="hud-timer" class="hud-badge">TIME 000</span>
+        <button id="btn-crt" class="hud-btn">CRT:ON</button>
+        <button id="btn-mute" class="hud-btn">SFX:ON</button>
+        <button id="btn-bgm" class="hud-btn">BGM:ON</button>
+        <button id="btn-pause" class="hud-btn">PAUSE</button>
+      </div>
+    </header>
+
+    <!-- Main 16-Bit Game Viewport -->
+    <main id="stage-wrap" class="crt-on">
+      <canvas id="game-canvas" width="1200" height="680"></canvas>
+      <div id="crt-scanlines" aria-hidden="true"></div>
+
+      <!-- Loading Overlay -->
+      <div id="loading-overlay" class="overlay">
+        <div class="pixel-box">
+          <div class="eyebrow">NOW LOADING CARTRIDGE...</div>
+          <h1>LILMNSTR vs. DEADLINE</h1>
+          <p id="loading-text">LOADING 10 SPRITE PACKS...</p>
+          <div class="progress-track">
+            <div id="loading-bar-fill" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Retro Nintendo Title Screen & World Select -->
+      <div id="title-overlay" class="overlay hidden">
+        <div class="pixel-box title-card">
+          <div class="title-hero">
+            <div class="avatar-frame">
+              <img id="title-avatar" alt="Professor LilMnstR" class="title-avatar" />
+            </div>
+            <div class="title-copy">
+              <div class="eyebrow">SUPER CAMPUS ENTERTAINMENT SYSTEM • 1991</div>
+              <h1 class="retro-logo">
+                <span class="logo-hero">LILMNSTR</span>
+                <span class="vs">VS.</span>
+                <span class="deadline-text">DEADLINE</span>
+              </h1>
+              <p class="story-blurb">
+                <strong>DEADLINE</strong> HIJACKED THE CAMPUS MAINFRAME AND FLIPPED EVERY ASSIGNMENT TO
+                <span class="past-due-pill">PAST DUE!</span> PANICKED STUDENTS SUMMONED AI BOTS &amp; BUGS.
+                OUTSMART THEM ACROSS 3 WORLDS AND RESTORE THE DUE DATES!
+              </p>
+            </div>
+          </div>
+
+          <div class="title-actions">
+            <button id="btn-start" class="btn-primary blink-cta">▶ PRESS START — WORLD 1-1</button>
+            <div class="level-select-row">
+              <button class="btn-secondary" data-level-select="0">1-1 SEMESTER</button>
+              <button class="btn-secondary" data-level-select="1">1-2 MIDTERMS</button>
+              <button class="btn-secondary" data-level-select="2">1-3 FINALS</button>
+              <button class="btn-secondary btn-boss" id="btn-boss-practice">★ BOSS ARENA</button>
+            </div>
+          </div>
+
+          <div class="controls-grid">
+            <div><kbd>A/D</kbd> <kbd>ARROWS</kbd> WALK / RUN</div>
+            <div><kbd>W/UP/SPC</kbd> JUMP / SWIM / STAIRS</div>
+            <div><kbd>S/DOWN</kbd> DUCK / DROP (<kbd>DN+SPC</kbd>)</div>
+            <div><kbd>E</kbd> / <kbd>UP</kbd> DOORS &amp; ELEVATORS</div>
+            <div><kbd>1</kbd> TUX SUIT • <kbd>2</kbd> MOUSE</div>
+            <div><kbd>Z/J</kbd> WINDOW(3) / SLIDE</div>
+            <div><kbd>X/K</kbd> 2S LASER • <kbd>C/L</kbd> LASSO</div>
+            <div><kbd>P/ESC</kbd> PAUSE • <kbd>R</kbd> RESET</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="pixel-box">
+          <div class="eyebrow">GAME PAUSED</div>
+          <h2>OFFICE HOURS</h2>
+          <p class="modal-copy">STOMP BUGS • ZAP 1960S BOTS WITH MOUSE • NEVER HURT STUDENTS!</p>
+          <div class="btn-row">
+            <button id="btn-resume" class="btn-primary">▶ RESUME</button>
+            <button id="btn-restart-level" class="btn-secondary">RETRY WORLD</button>
+            <button id="btn-back-title" class="btn-secondary">TITLE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Clear Overlay -->
+      <div id="level-clear-overlay" class="overlay hidden">
+        <div class="pixel-box">
+          <div class="eyebrow green">★ COURSE CLEAR! ★</div>
+          <h2 id="level-clear-title">WORLD CLEARED!</h2>
+          <p id="level-clear-stats" class="modal-copy"></p>
+          <div class="btn-row">
+            <button id="btn-next-level" class="btn-primary">NEXT WORLD ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BSOD Game Over Screen (Uses assets/death-blue-screen/06-blue-screen.png!) -->
+      <div id="bsod-overlay" class="overlay bsod-overlay hidden">
+        <img id="bsod-img" alt="Blue Screen of Death Game Over" class="bsod-img" />
+        <div class="bsod-actions">
+          <button id="btn-bsod-respawn" class="btn-primary">CONTINUE (ANY KEY)</button>
+          <button id="btn-bsod-restart" class="btn-secondary">RESTART WORLD</button>
+        </div>
+      </div>
+
+      <!-- Victory Screen -->
+      <div id="victory-overlay" class="overlay hidden">
+        <div class="pixel-box victory-card">
+          <div class="eyebrow green">★ CONGRATULATIONS! ★</div>
+          <h1>DUE DATES RESTORED!</h1>
+          <p class="modal-copy">
+            PROF. LILMNSTR DEFEATED DEADLINE, ZAPPED THE 1960S AI BOTS, SQUASHED THE BUGS,
+            AND KEPT EVERY PANICKED STUDENT SAFE!
+          </p>
+          <p id="victory-stats" class="victory-stats"></p>
+          <div class="btn-row">
+            <button id="btn-victory-replay" class="btn-primary">▶ NEW GAME</button>
+            <button id="btn-victory-title" class="btn-secondary">TITLE SCREEN</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Classic Controller Strip -->
+    <footer id="controls-footer">
+      <span><strong>D-PAD:</strong> A/D/ARROWS</span>
+      <span><strong>JUMP:</strong> W/UP/SPACE</span>
+      <span><strong>DUCK:</strong> S/DOWN</span>
+      <span><strong>DOOR:</strong> E/UP</span>
+      <span><strong>SELECT:</strong> [1] TUX [2] MOUSE</span>
+      <span><strong>A/B/C:</strong> [Z] WIN/SLIDE [X] LASER [C] LASSO</span>
+    </footer>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
